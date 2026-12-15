@@ -1,15 +1,20 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 namespace Extension.Methods
 {
     public static class JsonExtensions
     {
+        private static readonly HashSet<string> SensitiveKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "password", "accessToken", "refreshToken", "ssn", "CardNumber", "Card_Number", "client_secret",
+            "access_token", "refresh_token", "clientSecret", "apiKey", "api_key", "cvv", "cvc"
+        };
+
         /// <summary>
         ///     Converts a Json string to object of type T method applicable for multi hierarchy objects i.e
         ///     having zero or many parent child relationships, Ignore loop references and do not serialize if cycles are detected.
@@ -102,6 +107,64 @@ namespace Extension.Methods
                 }
             }
             return value;
+        }
+
+        /// <summary>
+        /// Masks sensitive property values in a JSON string.
+        /// Supports nested objects, arrays and case-insensitive
+        /// property matching.
+        /// </summary>
+        /// <param name="json">The JSON string to mask.</param>
+        /// <returns>
+        /// A JSON string with sensitive property values masked.
+        /// Returns the original value if null or empty.
+        /// </returns>
+        public static string MaskSensitiveJson(this string json)
+        {
+            if (string.IsNullOrEmpty(json))
+                return json;
+
+            try
+            {
+                var node = JsonNode.Parse(json);
+
+                MaskJsonNode(node);
+
+                return node == null ? "null" : node.ToJsonString();
+            }
+            catch (JsonException)
+            {
+                return "\"****\"";
+            }
+            catch (ArgumentException)
+            {
+                return "\"****\"";
+            }
+        }
+
+        private static void MaskJsonNode(JsonNode node)
+        {
+            if (node is JsonObject obj)
+            {
+                foreach (var key in obj.Select(x => x.Key).ToList())
+                {
+                    if (SensitiveKeys.Contains(key))
+                    {
+                        obj[key] = "****";
+                    }
+                    else
+                    {
+                        MaskJsonNode(obj[key]);
+                    }
+                }
+            }
+            else if (node is JsonArray array)
+            {
+                foreach (var item in array)
+                {
+                    MaskJsonNode(item);
+                }
+            }
         }
     }
 }
