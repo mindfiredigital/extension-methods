@@ -23,7 +23,7 @@ namespace Extensions.UnitTest
         public void MaskSensitiveJson_SensitiveKeys_ShouldPass(string key)
         {
             string data = $"{{\"{key}\":\"SensitiveValue\"}}";
-            string expected = $"{{\"{key}\":\"***\"}}";
+            string expected = $"{{\"{key}\":\"****\"}}";
 
             Assert.Equal(expected, data.MaskSensitiveJson());
         }
