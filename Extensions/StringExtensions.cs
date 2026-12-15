@@ -1051,13 +1051,15 @@ namespace Extension.Methods
         }
         /// <summary>
         /// Transforms a string to phone number
-        /// If a phone number is "1234567890", then the formatted string will be "(123) 456-7890"
+        /// If a phone number is "1234567890", then the formatted string will be "(123)-456-7890"
         /// </summary>
         /// <param name="phoneNumber">The phone number.</param>
         /// <returns>system.string</returns>
         public static string ToPhoneNumber(this string phoneNumber)
         {
-            return Regex.Replace(phoneNumber, @"(\d{3})(\d{3})(\d{4})", "($1)-$2-$3");
+            return string.IsNullOrWhiteSpace(phoneNumber)
+                ? phoneNumber
+                : Regex.Replace(phoneNumber, @"\A(\d{3})(\d{3})(\d{4})\z", "($1)-$2-$3");
         }
 
         /// <summary>
