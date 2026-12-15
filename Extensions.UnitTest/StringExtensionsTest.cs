@@ -663,6 +663,8 @@ namespace Extensions.UnitTest
         [InlineData("", "")]
         [InlineData("9238", "9238")]
         [InlineData("9238545", "9238545")]
+        [InlineData("92385457251", "92385457251")]
+        [InlineData(null, null)]
         public void ToPhoneNumber_ShouldPass(string data, string expected)
         {
             Assert.Equal(expected, data.ToPhoneNumber());
